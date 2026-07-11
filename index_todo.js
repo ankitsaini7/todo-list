@@ -1,0 +1,369 @@
+let mainFrame = document.getElementById("main-frame");
+mainFrame.classList = "bg-blue-300 w-200 ml-10 mt-10 border-2 border-black";
+
+/* BUTTONS */
+let buttonDiv = document.createElement("div");
+buttonDiv.classList = "m-5 border-2 border-black flex";
+
+let addBtn = document.createElement('button');
+addBtn.innerText = "ADD";
+addBtn.classList = "bg-green-400 border-2 border-black w-20 h-10 m-3";
+
+let showBtn = document.createElement('button');
+showBtn.innerText = "SHOW";
+showBtn.classList = "bg-green-400 border-2 border-black w-20 h-10 m-3";
+
+buttonDiv.appendChild(addBtn);
+buttonDiv.appendChild(showBtn);
+
+
+/* FRAME1 */
+let frame1 = document.createElement("div");
+frame1.classList = "m-5 border-2 border-black flex flex-col gap-3";
+frame1.style.display = "none";
+
+let inputBox = document.createElement("input");
+inputBox.placeholder = "enter the task";
+inputBox.classList = "bg-blue-300 m-3 border-2 border-black";
+
+let descriptionBox = document.createElement("textarea");
+descriptionBox.placeholder = "type description of task";
+descriptionBox.classList = " bg-blue-300 m-3 border-2 border-black";
+
+let addItem = document.createElement('button');
+addItem.innerText = "ADD ITEM";
+addItem.classList = " bg-green-400 border-2 border-black w-20 h-10 m-3";
+
+frame1.appendChild(inputBox);
+frame1.appendChild(descriptionBox);
+frame1.appendChild(addItem);
+
+
+/* FRAME2 */
+let frame2 = document.createElement("div");
+frame2.classList = "m-5 border-2 border-black";
+frame2.style.display = "none";
+
+let frame2BtnDiv = document.createElement("div");
+frame2BtnDiv.classList = "m-5 border-2 border-black flex"
+
+let search = document.createElement("button");
+search.innerText = "search";
+search.classList = "bg-green-400 border-2 border-black w-20 h-10 m-3";
+
+let searchInput = document.createElement("input");
+searchInput.placeholder = "search the task";
+searchInput.classList = "bg-blue-300 m-3 border-2 border-black";
+
+frame2BtnDiv.appendChild(searchInput);
+frame2BtnDiv.appendChild(search);
+
+let taskContainer = document.createElement("div");
+taskContainer.classList = "m-3 border-2 border-black"
+
+
+let noTaskMsg = document.createElement("p");
+noTaskMsg.innerText = "There is no task";
+noTaskMsg.classList = "text-center text-pink-400 m-5";
+
+frame2.appendChild(frame2BtnDiv);
+frame2.appendChild(taskContainer);
+frame2.appendChild(noTaskMsg);
+
+
+/* ADD BUTTON EVENT */
+addBtn.addEventListener("click", () => {
+    mainFrame.appendChild(frame1);
+    frame1.style.display = "block";
+    frame2.style.display = "none";
+    if (showBtn.innerText == "HIDE") {
+        showBtn.innerText = "SHOW";
+    }
+});
+
+
+function showHide() {
+    if (frame2.style.display == "none") {
+        frame2.style.display = "block";
+        frame1.style.display = "none";
+        showBtn.innerText = "HIDE";
+    } else {
+        frame2.style.display = "none";
+        frame1.style.display = "block";
+        showBtn.innerText = "SHOW";
+    }
+}
+
+
+/* SHOW AND HIDE BUTTON EVENT */
+showBtn.addEventListener("click", showHide);
+
+
+let tasksArray = JSON.parse(localStorage.getItem("TASKS"));
+if (tasksArray == null) {
+    tasksArray = [];
+}
+else{
+    taskFromLocalStorage(tasksArray);
+}
+
+
+/* ADDITEM BUTTON EVENT */
+addItem.addEventListener('click', () => {
+    let data = inputBox.value;
+    let description_data = descriptionBox.value;
+    let todayDate = new Date().toLocaleString();
+
+    if (data == "" || description_data == "") {
+        alert("task or description can't be empty");
+        return;
+    }
+
+    showHide();
+
+    let task = {
+        taskName: data,
+        taskDescription: description_data,
+        taskDate: todayDate,
+        taskId: new Date().getTime(),
+        taskStatus: false
+    };
+
+    tasksArray.push(task);
+    tasksArray.sort((task1, task2) => task2.taskId - task1.taskId);
+    saveToLocalStorage(tasksArray);
+
+
+    noTaskMsg.style.display = "none";
+
+
+    createTaskDiv(task, true);
+
+    inputBox.value = "";
+    descriptionBox.value = "";
+});
+
+
+
+
+/* FUNCTION TO SAVE TO LOCAL STORAGE */
+function saveToLocalStorage(tasksArray) {
+    /*tasksArray.push(task);*/
+    /*console.log(tasksArray[0].taskId);*/
+    /*console.log(tasksArray[0].taskDescription);*/
+    localStorage.setItem("TASKS", JSON.stringify(tasksArray));
+}
+
+/* TASKS FROM LOCAL STORAGE */
+function taskFromLocalStorage(tasksArray) {
+    if (tasksArray.length > 0) {
+        noTaskMsg.style.display = "none";
+    }
+    tasksArray.sort((task1, task2) => task2.taskId - task1.taskId);
+    for (let i = 0; i < tasksArray.length; i++) {
+        createTaskDiv(tasksArray[i],false);
+    }
+}
+
+
+function createTaskDiv(task, flag) {
+    let taskDiv = document.createElement("div");
+    taskDiv.classList = " border-2 border-black bg-blue-300 m-3";
+
+    let infoDiv = document.createElement("div");
+    infoDiv.classList = "flex flex-col ";
+
+    let taskName = document.createElement('h1');
+    taskName.textContent = task.taskName;
+    taskName.classList = "text-xl m-2";
+
+    let description = document.createElement("p");
+    description.innerText = task.taskDescription;
+    description.classList = " border-2 m-2 bg-blue-300  w-80 break-all truncate";
+
+    let readmoreless = document.createElement('button');
+    readmoreless.innerText = "readmore";
+    readmoreless.style.color = "green";
+    readmoreless.classList = "self-start m-2";
+    readmoreless.addEventListener('click', () => {
+        description.classList.toggle("truncate");
+        if(readmoreless.innerText == "readmore"){
+            readmoreless.innerText = "readless";
+        }
+        else{
+            readmoreless.innerText = "readmore";
+        }
+    });
+
+    let date = document.createElement("p");
+    date.innerText = task.taskDate;
+    date.classList = "m-2";
+
+    infoDiv.appendChild(taskName);
+    infoDiv.appendChild(description);
+    if (task.taskDescription.length >= 50) {
+        infoDiv.appendChild(readmoreless);
+    }
+    infoDiv.appendChild(date);
+
+
+    let taskBtnDiv = document.createElement("div");
+    taskBtnDiv.classList = "m-3"
+
+    let doneBtn = document.createElement("button");
+    doneBtn.innerText = "DONE";
+    doneBtn.classList = "bg-green-400 border-2 border-black w-20 h-10 m-3"
+
+    let editBtn = document.createElement("button");
+    editBtn.innerText = "EDIT";
+    editBtn.classList = "bg-green-400 border-2 border-black w-20 h-10 m-3";
+
+    let saveBtn = document.createElement("button");
+    saveBtn.innerText = "SAVE";
+    saveBtn.classList = "bg-green-400 border-2 border-black w-20 h-10 m-3";
+    saveBtn.style.display = "none";
+
+    let deleteBtn = document.createElement("button");
+    deleteBtn.innerText = "DELETE";
+    deleteBtn.classList = "bg-green-400 border-2 border-black w-20 h-10 m-3"
+
+
+    taskBtnDiv.appendChild(doneBtn);
+    taskBtnDiv.appendChild(editBtn);
+    taskBtnDiv.appendChild(saveBtn);
+    taskBtnDiv.appendChild(deleteBtn);
+
+    doneBtn.addEventListener("click", ()=>{
+
+        for(let i = 0; i <tasksArray.length; i++){
+            if(tasksArray[i].taskId == task.taskId)
+            {
+                if(tasksArray[i].taskStatus == true)
+                {
+                    tasksArray[i].taskStatus = false;
+                }
+                else{
+                    tasksArray[i].taskStatus = true;
+                }
+            }
+        }
+
+        saveToLocalStorage(tasksArray);
+        if(task.taskStatus == true)
+        {
+            doneBtn.innerText = "UNDONE";
+            infoDiv.classList = "bg-red-300"
+        }
+        else
+        {
+            doneBtn.innerText = "DONE";
+            infoDiv.classList.remove("bg-red-300");
+        }
+    })
+    if(task.taskStatus == true)
+    {
+        doneBtn.innerText = "UNDONE";
+        infoDiv.classList = "bg-red-300";
+    }
+    else
+    {
+        doneBtn.innerText = "DONE";
+        infoDiv.classList.remove("bg-red-300");
+    }
+
+
+    let newInput = document.createElement("input");
+    let newDescription = document.createElement("textarea");
+    editBtn.addEventListener("click",()=>{
+        saveBtn.style.display = "inline-block";
+        editBtn.style.display = "none";
+        infoDiv.innerHTML = "";
+
+        newInput.value = task.taskName;
+        newInput.classList = "border-2";
+        
+        newDescription.value = task.taskDescription;
+        newDescription.classList = "border-2";
+
+        infoDiv.appendChild(newInput);
+        infoDiv.appendChild(newDescription);
+    })
+
+    saveBtn.addEventListener("click", ()=>{
+        task.taskName = newInput.value;
+        task.taskDescription = newDescription.value;
+        task.taskDate = new Date().toLocaleString();
+
+        let index = tasksArray.findIndex((t) => t.taskId == task.taskId);
+        tasksArray[index] = task;
+        localStorage.setItem("TASKS", JSON.stringify(tasksArray));
+
+        infoDiv.innerHTML = "";
+        taskName.textContent = task.taskName;
+        description.innerText = task.taskDescription;
+        date.innerText = task.taskDate;
+        infoDiv.appendChild(taskName);
+        infoDiv.appendChild(description);
+        if (task.taskDescription.length >= 50) 
+            {
+                infoDiv.appendChild(readmoreless);
+            }
+        infoDiv.appendChild(date);
+
+        saveBtn.style.display = "none";
+        editBtn.style.display = "inline-block";
+    })
+
+    deleteBtn.addEventListener("click", ()=>{
+        tasksArray = tasksArray.filter((t) => t.taskId != task.taskId);
+        localStorage.setItem("TASKS", JSON.stringify(tasksArray));
+        taskDiv.remove();
+    })
+
+
+    
+    taskDiv.appendChild(infoDiv);
+    taskDiv.appendChild(taskBtnDiv);
+    
+    
+
+    if(flag){
+        taskContainer.prepend(taskDiv)
+    }
+    else{
+        taskContainer.appendChild(taskDiv);
+    }
+}
+
+
+/* search button event */
+search.addEventListener("click", ()=>{
+    let searchValue = searchInput.value.toLocaleLowerCase().trim();
+    if(searchValue == "")
+    {
+        alert("empty search not allowed");
+        return;
+    }
+    taskContainer.innerHTML = "";
+    for(let i=0; i < tasksArray.length; i++)
+    {
+        let taskName = tasksArray[i].taskName.toLocaleLowerCase().trim();
+        if(taskName == searchValue||taskName.includes(searchValue))
+        {
+            createTaskDiv(tasksArray[i], false);
+        }
+        else
+        {
+            noTaskMsg.style.display = "block";
+        }
+    }
+    if(taskContainer.childElementCount == 0)
+    {
+        noTaskMsg.style.display == "block";
+    }
+    searchInput.value = ""
+
+});
+
+mainFrame.appendChild(buttonDiv);
+mainFrame.appendChild(frame2);
